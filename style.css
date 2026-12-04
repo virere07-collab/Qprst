@@ -18,3 +18,6 @@
 .qp-star { background: none; border: 0; color: inherit; cursor: pointer; padding: 2px 6px; }
 .qp-panel .qp-profile { flex: 1; text-align: left; }
 .qp-panel .qp-value { width: 90px; flex: none; margin-left: auto; }
+.qp-editor { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 60vh; }
+.qp-editor > * { flex-shrink: 0; margin: 0; }
+.qp-panel textarea.text_pole { resize: vertical; min-height: 100px; }
