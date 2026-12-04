@@ -37,3 +37,32 @@ export function importToggles(source, target, ids, overwrite = false) {
     }
     return result;
 }
+
+export const blankToggle = () => ({ name: '', role: 'system', content: '', injection_position: 0, injection_depth: 4 });
+
+/** Creates (id null) or updates a toggle in `preset`, in place. Returns its id. */
+export function saveToggle(preset, id, fields) {
+    const order = orderOf(preset);
+    if (!order || !Array.isArray(preset.prompts)) throw new Error('This preset has no prompt list.');
+    if (id === null) {
+        const identifier = `qp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        preset.prompts.push({ identifier, system_prompt: false, marker: false, injection_order: 100, forbid_overrides: false, ...fields });
+        order.push({ identifier, enabled: false }); // new toggles start switched off
+        return identifier;
+    }
+    const prompt = preset.prompts.find((p) => p.identifier === id);
+    if (!prompt) throw new Error('That toggle no longer exists.');
+    Object.assign(prompt, fields);
+    return id;
+}
+
+/** Removes a user-made toggle from the preset. Built-in ones are refused. */
+export function deleteToggle(preset, id) {
+    const prompt = preset.prompts?.find((p) => p.identifier === id);
+    if (!prompt || prompt.system_prompt || prompt.marker) throw new Error('This toggle cannot be deleted.');
+    preset.prompts.splice(preset.prompts.indexOf(prompt), 1);
+    for (const list of preset.prompt_order ?? []) {
+        const index = list.order.findIndex((e) => e.identifier === id);
+        if (index >= 0) list.order.splice(index, 1);
+    }
+                     }
